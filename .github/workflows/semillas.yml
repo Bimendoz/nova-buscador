@@ -1,0 +1,34 @@
+# NOVA · crea SEMILLAS de IPPC en la nube (sin tu PC). La enciende el servidor de NOVA cuando quedan pocas.
+# Idea tomada del port XuperTV para LG: IPPC no deja crear sesiones desde servidores de datos, pero sí a través de
+# Cloudflare WARP. Repositorio público = minutos gratis. Aquí NO viaja nada tuyo: solo el número de la tarea.
+name: semillas
+on:
+  workflow_dispatch:
+    inputs:
+      id: { description: "tarea", required: true }
+      t: { description: "llave de esa tarea", required: true }
+      n: { description: "cuántas", required: false, default: "12" }
+run-name: "Semillas IPPC ${{ inputs.id }}"
+concurrency: { group: semillas, cancel-in-progress: false }
+jobs:
+  semillas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Salir por Cloudflare WARP (IPPC bloquea las IP de servidores)
+        id: warp
+        uses: fscarmen/warp-on-actions@v1.4
+        with: { mode: wireguard, stack: dual }
+        continue-on-error: true
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Crear, probar y entregar semillas
+        working-directory: runner
+        env:
+          TV_URL: ${{ secrets.TV_PAGE }}
+          JOB_ID: ${{ inputs.id }}
+          JOB_T: ${{ inputs.t }}
+          N: ${{ inputs.n }}
+          WARP: ${{ steps.warp.outcome }}
+        run: timeout --kill-after=20s 10m node semillas.mjs
