@@ -29,4 +29,4 @@ for (let i = 1; i <= N && Date.now() - T0 < PRESUPUESTO; i++) {
 }
 await fin({ bien, mal, ultimo, warp: process.env.WARP || "" });
 console.log(`Listo: ${bien} semillas nuevas, ${mal} fallidas.`);
-process.exit(bien ? 0 : 1);
+process.exit(0); // el resultado ya quedó en el servidor (/ippc/estado); terminar «bien» evita un correo de GitHub por cada intento
